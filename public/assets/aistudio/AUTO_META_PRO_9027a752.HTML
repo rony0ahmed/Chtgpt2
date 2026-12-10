@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b16">
+<title>META AUTO PRO — Device License</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080b16;--panel:#111727;--panel2:#151d31;--line:rgba(190,205,255,.12);
+  --text:#f4f6ff;--muted:#8994b2;--cyan:#65e6f2;--blue:#6488ff;
+  --violet:#9b78ff;--green:#54e0b0;--amber:#ffca78;
+  font-family:"DM Sans",system-ui,sans-serif
+}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%;background:var(--bg)}
+body{color:var(--text);display:flex;justify-content:center;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:
+ radial-gradient(ellipse at 15% 5%,rgba(71,103,255,.17),transparent 38%),
+ radial-gradient(ellipse at 92% 34%,rgba(104,68,210,.15),transparent 35%),
+ linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+ background-size:auto,auto,34px 34px,34px 34px;
+ mask-image:linear-gradient(to bottom,black,transparent 88%)}
+.app{position:relative;width:100%;max-width:460px;min-height:100svh;padding:calc(22px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+ background:linear-gradient(145deg,#8a9cff,#596dff 48%,#8f69ff);box-shadow:0 8px 28px #526aff55,inset 0 1px 0 #ffffff80;
+ font:700 18px "Space Grotesk";color:white;letter-spacing:-1px}
+.brand-name{font:700 14px "Space Grotesk";letter-spacing:1.25px}
+.brand-tag{font-size:9px;letter-spacing:2.3px;color:#8c9abd;margin-top:3px}
+.secure{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#ffffff08;padding:8px 11px;border-radius:99px;color:#b9c4df;font-size:10px;font-weight:700;letter-spacing:.8px}
+.secure i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.hero{text-align:center;padding:10px 12px 24px}
+.orbit{width:132px;height:132px;margin:0 auto 23px;position:relative;display:grid;place-items:center}
+.orbit:before,.orbit:after{content:"";position:absolute;border-radius:50%;inset:0;border:1px solid #7c8fff40}
+.orbit:before{border-top-color:var(--cyan);border-right-color:#9b78ff;animation:spin 8s linear infinite}
+.orbit:after{inset:10px;border-style:dashed;border-color:#8ca0ff35;animation:spin 18s linear infinite reverse}
+.orbit-glow{position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle,#657dff42,transparent 72%);filter:blur(7px)}
+.shield{position:relative;width:82px;height:82px;border-radius:27px;display:grid;place-items:center;
+ background:linear-gradient(145deg,#27365d,#141d35);border:1px solid #a7b7ff45;
+ box-shadow:0 15px 40px #0008,inset 0 1px 0 #ffffff25}
+.shield svg{width:39px;height:39px;filter:drop-shadow(0 0 10px #6ee7f2aa)}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:3px;color:var(--cyan);margin-bottom:10px}
+h1{font:700 clamp(25px,7vw,31px)/1.12 "Space Grotesk";letter-spacing:-1.2px}
+.subtitle{max-width:310px;margin:11px auto 0;color:var(--muted);font-size:13px;line-height:1.65}
+.panel{border:1px solid var(--line);border-radius:25px;padding:19px;background:linear-gradient(145deg,#151e32ed,#0f1525f2);box-shadow:0 22px 65px #0005,inset 0 1px 0 #ffffff0b}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);position:relative;margin:0 2px 21px}
+.steps:before{content:"";position:absolute;top:13px;left:16%;right:16%;height:1px;background:#ffffff1a}
+.step{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;color:#707d9d;font-size:10px;font-weight:700;letter-spacing:.2px}
+.dot{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#222c43;border:1px solid #ffffff17;color:#8996b5;z-index:1}
+.dot svg{width:13px;height:13px}
+.step.on{color:#dce5ff}.step.on .dot{background:#173d3c;border-color:#4bd9ad66;color:var(--green);box-shadow:0 0 18px #45ddb022}
+.step.run{color:#dce5ff}.step.run .dot{border-color:#7790ff;background:#202d55;box-shadow:0 0 18px #718bff35}
+.step.run .dot:after{content:"";width:6px;height:6px;border-radius:50%;background:#91a5ff;animation:pulse 1s infinite}
+.step.bad{color:#f4d7b2}.step.bad .dot{background:#49351f;border-color:#d89c4b;color:var(--amber)}
+.device{position:relative;overflow:hidden;border:1px solid #839cff38;border-radius:19px;padding:17px;background:
+ radial-gradient(circle at 100% 0%,#7462d633,transparent 42%),
+ linear-gradient(130deg,#1b2a4b,#172039 58%,#211d42)}
+.device:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #a6b4ff12;border-radius:50%;right:-95px;bottom:-125px;box-shadow:0 0 0 18px #a6b4ff08,0 0 0 38px #a6b4ff05}
+.device-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.device-label{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#9eaccb}
+.status{font-size:9px;font-weight:800;letter-spacing:.8px;padding:6px 9px;border-radius:99px;background:#173d3c;color:#71e6bd;border:1px solid #4bd9ad35}
+.status.warn{background:#49351f;color:#ffd18a;border-color:#e5ad5b44}
+.device-id{position:relative;z-index:1;margin:16px 0 15px;font:600 clamp(19px,5.5vw,23px) "Space Grotesk";letter-spacing:1px;white-space:nowrap}
+.device-id em{font-style:normal;color:#7587b1;margin:0 1px}
+.copy{position:relative;z-index:1;width:100%;height:46px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff0c;color:#eef2ff;font:700 12px "DM Sans";letter-spacing:.4px;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;transition:.2s}
+.copy:active{transform:scale(.98);background:#ffffff18}
+.copy svg{width:16px;height:16px}
+.copy.ok{background:#dffcf2;color:#087e5b;border-color:#dffcf2}
+.instruction{display:flex;gap:11px;align-items:flex-start;margin:17px 3px 0;color:var(--muted);font-size:11px;line-height:1.65}
+.info-icon{flex:0 0 23px;height:23px;border-radius:8px;display:grid;place-items:center;background:#273451;color:#9fb4ff;font-weight:800}
+.instruction b{color:#e5eaff;font-weight:700}
+.spacer{flex:1;min-height:28px}
+.contact{position:relative;overflow:hidden;min-height:54px;border-radius:16px;text-decoration:none;color:white;font-size:13px;font-weight:800;letter-spacing:.3px;
+ display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(105deg,#526fff,#7864f4 55%,#9a68ef);
+ border:1px solid #c0caff55;box-shadow:0 13px 32px #5d68f044;transition:.2s}
+.contact:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff35 50%,transparent 65%);transform:translateX(-120%);animation:shine 4s ease-in-out 1s infinite}
+.contact:active{transform:scale(.985)}
+.contact svg{width:18px;height:18px}
+.footer{text-align:center;padding:15px 12px 0;color:#65718e;font-size:10px;letter-spacing:.25px;line-height:1.6}
+.footer span{color:#91a0c5}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+@keyframes shine{55%,100%{transform:translateX(120%)}}
+@media(max-height:700px){.topbar{margin-bottom:16px}.hero{padding-bottom:17px}.orbit{width:108px;height:108px;margin-bottom:15px}.shield{width:70px;height:70px}.panel{padding:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">M<span style="color:#d8faff">A</span></div>
+      <div><div class="brand-name">META AUTO PRO</div><div class="brand-tag">AUTOMATION SUITE</div></div>
+    </div>
+    <div class="secure"><i></i> SECURE CHECK</div>
+  </div>
+
+  <header class="hero">
+    <div class="orbit">
+      <div class="orbit-glow"></div>
+      <div class="shield">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8cecf4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/>
+          <path id="mk" d="M12 8v4m0 3.6v.01" style="display:none"/>
+          <circle id="sc" cx="12" cy="12" r="2.2"/>
+        </svg>
+      </div>
+    </div>
+    <div class="eyebrow">DEVICE AUTHENTICATION</div>
+    <h1 id="t">Verifying your device</h1>
+    <p class="subtitle" id="s">Please wait while META AUTO PRO securely checks your license.</p>
+  </header>
+
+  <section class="panel">
+    <div class="steps">
+      <div class="step on" id="s1"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div>CONNECTED</div>
+      <div class="step run" id="s2"><div class="dot"></div>DEVICE READ</div>
+      <div class="step" id="s3"><div class="dot"><svg id="i3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg></div>LICENSE</div>
+    </div>
+
+    <div class="device">
+      <div class="device-head">
+        <span class="device-label">YOUR DEVICE ID</span>
+        <span class="status" id="chip">CHECKING</span>
+      </div>
+      <div class="device-id" id="hw"></div>
+      <button class="copy" id="copy" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        <span id="cl">COPY DEVICE ID</span>
+      </button>
+    </div>
+
+    <div class="instruction">
+      <div class="info-icon">i</div>
+      <p><b>Activation required.</b> Copy your device ID and send it to the administrator on Telegram to request license activation.</p>
+    </div>
+  </section>
+
+  <div class="spacer"></div>
+  <a class="contact" href="https://t.me/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 3.3 2.9 10.5c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.8-1.4-1.5Z"/></svg>
+    CONTACT ADMIN
+  </a>
+  <p class="footer">Protected access for <span>META AUTO PRO</span><br>License status is checked online when the app opens.</p>
+</main>
+<script>
+var code='D0A4-F74E-BA10-7CB7-4924';
+document.getElementById('hw').innerHTML=code.split('-').join('<em>-</em>');
+document.getElementById('copy').addEventListener('click',function(){
+  var b=this,l=document.getElementById('cl');
+  function ok(){b.classList.add('ok');l.textContent='DEVICE ID COPIED';setTimeout(function(){b.classList.remove('ok');l.textContent='COPY DEVICE ID'},1600)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(ok,function(){l.textContent='Press and hold to copy'});
+  }else{l.textContent='Press and hold to copy'}
+});
+var $=function(i){return document.getElementById(i)};
+setTimeout(function(){$('s2').className='step on';$('s3').className='step run'},1800);
+setTimeout(function(){
+  $('app').classList.add('done');
+  $('s3').className='step bad';
+  $('i3').innerHTML='<path d="M12 6v7M12 18v.01"/>';
+  $('t').textContent='Activation required';
+  $('s').textContent='This device is not registered in the license list yet.';
+  var c=$('chip');c.classList.add('warn');c.textContent='NOT ACTIVATED';
+  $('sc').style.display='none';$('mk').style.display='';
+},3800);
+</script>
+</body>
+</html>

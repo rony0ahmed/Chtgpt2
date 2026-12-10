@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoTask License Admin Panel</title>
+<style>
+  :root{
+    --bg:#0f1419; --card:#1a2230; --card2:#212c3f; --border:#2e3b52;
+    --text:#e8eef7; --muted:#93a4bd; --accent:#3b82f6; --accent2:#2563eb;
+    --green:#22c55e; --red:#ef4444; --yellow:#eab308; --gray:#64748b;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100vh;}
+  .wrap{max-width:980px; margin:0 auto; padding:16px;}
+  h1{font-size:22px; margin-bottom:4px;}
+  h2{font-size:17px; margin-bottom:12px;}
+  .sub{color:var(--muted); font-size:13px; margin-bottom:16px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px;}
+  label{display:block; font-size:13px; color:var(--muted); margin:10px 0 5px;}
+  input,select,textarea{
+    width:100%; padding:11px 12px; border-radius:8px; border:1px solid var(--border);
+    background:var(--card2); color:var(--text); font-size:15px; outline:none;
+  }
+  input:focus,select:focus{border-color:var(--accent);}
+  button{
+    border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600;
+    cursor:pointer; background:var(--accent2); color:#fff;
+  }
+  button:hover{background:var(--accent);}
+  button:disabled{opacity:.5; cursor:not-allowed;}
+  button.secondary{background:var(--card2); color:var(--text); border:1px solid var(--border);}
+  button.danger{background:#991b1b;}
+  button.danger:hover{background:var(--red);}
+  button.warn{background:#854d0e;}
+  button.warn:hover{background:var(--yellow); color:#111;}
+  button.small{padding:7px 11px; font-size:13px; margin:2px 2px 2px 0;}
+  .err{background:#450a0a; border:1px solid #7f1d1d; color:#fca5a5; padding:10px 12px; border-radius:8px; font-size:14px; margin-top:12px; display:none;}
+  .counts{display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px; margin-bottom:16px;}
+  .count{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center;}
+  .count .num{font-size:26px; font-weight:800;}
+  .count .lbl{font-size:12px; color:var(--muted); margin-top:2px;}
+  .row{display:flex; gap:10px; flex-wrap:wrap;}
+  .row > *{flex:1; min-width:140px;}
+  .keybig{
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:17px; word-break:break-all;
+    background:#052e16; border:1px solid #166534; color:#86efac; border-radius:8px; padding:12px; margin-top:12px; display:none;
+  }
+  .lic{
+    background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px;
+  }
+  .lic .top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;}
+  .keycode{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14px; cursor:pointer; word-break:break-all;}
+  .keycode:hover{color:var(--accent);}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; text-transform:uppercase; letter-spacing:.4px; white-space:nowrap;}
+  .b-unused{background:#334155; color:#cbd5e1;}
+  .b-active{background:#14532d; color:#86efac;}
+  .b-revoked{background:#450a0a; color:#fca5a5;}
+  .b-expired{background:#713f12; color:#fde68a;}
+  .meta{color:var(--muted); font-size:13px; margin-top:8px; line-height:1.65;}
+  .meta b{color:var(--text); font-weight:600;}
+  .actions{margin-top:10px;}
+  #toast{
+    position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(80px);
+    background:#14532d; color:#dcfce7; border:1px solid #166534; padding:11px 18px; border-radius:10px;
+    font-size:14px; font-weight:600; opacity:0; transition:all .25s; z-index:99; max-width:92vw; text-align:center;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  #toast.error{background:#450a0a; border-color:#7f1d1d; color:#fecaca;}
+  .hidden{display:none !important;}
+  .topbar{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+  .empty{color:var(--muted); text-align:center; padding:28px 10px; font-size:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= LOCK SCREEN ================= -->
+  <div id="lockScreen">
+    <h1>🔐 AutoTask Admin Panel</h1>
+    <p class="sub">License manage korte Web App URL ar ADMIN_SECRET dao. Eigula sudhu ei browser tab er session e thakbe — tab bondho korlei muche jabe.</p>
+    <div class="card">
+      <label>Web App URL (Apps Script deployment URL, /exec diye shesh)</label>
+      <input id="apiUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" autocomplete="off">
+      <label>ADMIN_SECRET (Code.gs e jeta bosiyecho)</label>
+      <input id="adminSecret" type="password" placeholder="ADMIN_SECRET" autocomplete="off">
+      <div style="margin-top:16px;">
+        <button id="connectBtn" style="width:100%;">Connect</button>
+      </div>
+      <div class="err" id="lockError"></div>
+    </div>
+    <p class="sub">Note: Firebase ba app login er dorkar nai. Panel sorasori Google Sheet er sathe kotha bole.</p>
+  </div>
+
+  <!-- ================= DASHBOARD ================= -->
+  <div id="dashboard" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1>🎛️ License Admin Panel</h1>
+        <p class="sub" style="margin:0;">AutoTask license management — Google Sheet backend</p>
+      </div>
+      <div>
+        <button class="secondary small" id="refreshBtn">🔄 Refresh</button>
+        <button class="secondary small" id="logoutBtn">Lock / Logout</button>
+      </div>
+    </div>
+
+    <div class="counts">
+      <div class="count"><div class="num" id="cTotal">–</div><div class="lbl">Mot License</div></div>
+      <div class="count"><div class="num" style="color:#cbd5e1" id="cUnused">–</div><div class="lbl">Unused</div></div>
+      <div class="count"><div class="num" style="color:var(--green)" id="cActive">–</div><div class="lbl">Active</div></div>
+      <div class="count"><div class="num" style="color:var(--red)" id="cRevoked">–</div><div class="lbl">Revoked</div></div>
+      <div class="count"><div class="num" style="color:var(--yellow)" id="cExpired">–</div><div class="lbl">Expired</div></div>
+    </div>
+
+    <div class="card">
+      <h2>➕ Notun License Key Generate Koro</h2>
+      <div class="row">
+        <div>
+          <label>Duration / Plan</label>
+          <select id="genPlan">
+            <option value="10M">10M — 10 Minutes</option>
+            <option value="20M">20M — 20 Minutes</option>
+            <option value="7D">7D — 7 Days</option>
+            <option value="15D">15D — 15 Days</option>
+            <option value="30D" selected>30D — 30 Days</option>
+            <option value="LT">LT — Lifetime</option>
+          </select>
+        </div>
+        <div>
+          <label>Max Devices</label>
+          <input id="genMaxDevices" type="number" min="1" max="10" value="2">
+        </div>
+        <div>
+          <label>Note (buyer er naam / remark)</label>
+          <input id="genNote" type="text" placeholder="jemon: Rahim — WhatsApp">
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button id="generateBtn">🔑 Key Generate + Sheet e Save</button>
+      </div>
+      <div class="keybig" id="generatedKeyBox">
+        <div id="generatedKey"></div>
+        <button class="small" id="copyGenKeyBtn" style="margin-top:10px;">📋 Copy Key</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Sob License</h2>
+      <div class="row">
+        <div style="flex:2;">
+          <input id="searchBox" type="text" placeholder="🔍 Search: key, email, note...">
+        </div>
+        <div>
+          <select id="statusFilter">
+            <option value="">Sob Status</option>
+            <option value="unused">Unused</option>
+            <option value="active">Active</option>
+            <option value="revoked">Revoked</option>
+            <option value="expired">Expired</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="err" id="reactivateHint" style="background:#451a03; border-color:#7c2d12; color:#fed7aa;">
+      ℹ️ Reactivate korte Sheet e status 'active' kore dao, ba Code.gs update kore nao.
+      (Ei deployment e setStatus action nai — tai panel theke Reactivate off ache. Baki sob kaj cholbe.)
+    </div>
+    <div id="licenseList"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+// ============================================================
+// Config / state — sudhu sessionStorage (tab bondho hole sesh)
+// ============================================================
+var SS_URL = "qw_admin_api_url";
+var SS_SECRET = "qw_admin_secret";
+var licenses = [];
+var lastGeneratedKey = "";
+// setStatus action ta notun Code.gs e ache. Purono deployment e na thakle
+// (unknown_action ashle) Reactivate button hide hoye jabe + hint dekhabe.
+// Panel er baki sob kaj purono actions (list/create/revoke/delete) diyei chole.
+var setStatusSupported = true;
+
+function apiUrl(){ return sessionStorage.getItem(SS_URL) || ""; }
+function adminSecret(){ return sessionStorage.getItem(SS_SECRET) || ""; }
+
+// ============================================================
+// API helpers — Apps Script Web App
+// GET: ?action=list&adminSecret=..
+// POST: JSON body, Content-Type text/plain (CORS preflight nai)
+// ============================================================
+async function apiGetList(){
+  var u = apiUrl() + "?action=list&adminSecret=" + encodeURIComponent(adminSecret());
+  var res = await fetch(u, { method: "GET" });
+  var data = await res.json();
+  if (!data.ok) throw new Error(data.error || "list failed");
+  return data.licenses || [];
+}
+
+async function apiPost(body){
+  body.adminSecret = adminSecret();
+  var res = await fetch(apiUrl(), {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify(body)
+  });
+  var data = await res.json();
+  if (!data.ok) throw new Error(data.error || "request failed");
+  return data;
+}
+
+// ============================================================
+// Key generation — LicenseManager.kt er exact copy (WebCrypto)
+// AUTO-{code}-{issuedAtMs base36 uppercase}-{nonce4}-{sig8}
+// sig = HmacSHA256(payload, secret) er prothom 4 byte, uppercase hex
+// ============================================================
+var HMAC_SECRET = "AutoTask::License::v2::9b154027-meta-2026";
+var NONCE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var DURATION_DAYS = { "10M":0, "20M":0, "7D":7, "15D":15, "30D":30, "LT":0 };
+
+async function generateKey(code){
+  if (!window.crypto || !crypto.subtle) {
+    throw new Error("WebCrypto nai — file ta Chrome e khulo, ba https diye host kore khulo.");
+  }
+  var issuedB36 = Math.max(1, Date.now()).toString(36).toUpperCase();
+  var rnd = new Uint8Array(4);
+  crypto.getRandomValues(rnd);
+  var nonce = "";
+  for (var i = 0; i < 4; i++) nonce += NONCE_CHARS[rnd[i] % NONCE_CHARS.length];
+  var payload = code + "-" + issuedB36 + "-" + nonce;
+  var enc = new TextEncoder();
+  var key = await crypto.subtle.importKey(
+    "raw", enc.encode(HMAC_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  var sigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(payload));
+  var bytes = new Uint8Array(sigBuf);
+  var sig = "";
+  for (var j = 0; j < 4; j++) sig += bytes[j].toString(16).padStart(2, "0").toUpperCase();
+  return "AUTO-" + payload + "-" + sig;
+}
+
+// ============================================================
+// UI helpers
+// ============================================================
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+var toastTimer = null;
+function toast(msg, isError){
+  var t = $("toast");
+  t.textContent = msg;
+  t.className = isError ? "show error" : "show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = ""; }, 3200);
+}
+function fmtDate(ms){
+  var n = Number(ms || 0);
+  if (!n) return "—";
+  var d = new Date(n);
+  return d.toLocaleDateString() + " " + d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+}
+function fmtExpiry(lic){
+  var n = Number(lic.expiresAtEpochMs || 0);
+  if (!n) return "Lifetime";
+  return fmtDate(n) + (isExpired(lic) ? " (expired)" : "");
+}
+function isExpired(lic){
+  var n = Number(lic.expiresAtEpochMs || 0);
+  return n > 0 && n < Date.now() && String(lic.status).toLowerCase() === "active";
+}
+function copyText(txt, msg){
+  function done(){ toast(msg || "Copy hoyeche 📋"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){ toast("Copy holo na — nije copy koro", true); }
+    document.body.removeChild(ta);
+  }
+}
+
+// ============================================================
+// Rendering
+// ============================================================
+function renderCounts(){
+  var now = Date.now();
+  var c = { total: licenses.length, unused:0, active:0, revoked:0, expired:0 };
+  licenses.forEach(function(l){
+    var s = String(l.status || "").toLowerCase();
+    if (s === "unused") c.unused++;
+    else if (s === "active") { c.active++; if (isExpired(l)) c.expired++; }
+    else if (s === "revoked") c.revoked++;
+  });
+  $("cTotal").textContent = c.total;
+  $("cUnused").textContent = c.unused;
+  $("cActive").textContent = c.active;
+  $("cRevoked").textContent = c.revoked;
+  $("cExpired").textContent = c.expired;
+}
+
+function renderList(){
+  renderCounts();
+  var q = $("searchBox").value.trim().toLowerCase();
+  var f = $("statusFilter").value;
+  var list = licenses.filter(function(l){
+    if (f === "expired") { if (!isExpired(l)) return false; }
+    else if (f && String(l.status).toLowerCase() !== f) return false;
+    if (q) {
+      var hay = (l.keyCode + " " + (l.ownerEmail||"") + " " + (l.note||"") + " " + (l.plan||"")).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  // Notun license age dekhabe (createdAt boro ta age)
+  list.sort(function(a,b){ return Number(b.createdAt||0) - Number(a.createdAt||0); });
+
+  var box = $("licenseList");
+  if (!list.length) {
+    box.innerHTML = '<div class="card empty">Kono license pawa gelo na. Upor theke notun key generate koro.</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(l){
+    var s = String(l.status || "unused").toLowerCase();
+    var devUsed = (l.boundDeviceIds || []).length;
+    var badgeCls = isExpired(l) ? "b-expired" : ("b-" + s);
+    var badgeTxt = isExpired(l) ? "EXPIRED" : s.toUpperCase();
+    var actions = "";
+    if (s !== "revoked") actions += '<button class="small warn" data-act="revoke" data-key="' + esc(l.keyCode) + '">🚫 Revoke</button>';
+    if (s === "revoked" && setStatusSupported) actions += '<button class="small" data-act="activate" data-key="' + esc(l.keyCode) + '">✅ Reactivate</button>';
+    if (s === "active" || s === "revoked") actions += '<button class="small secondary" data-act="unused" data-key="' + esc(l.keyCode) + '">♻️ Reset to Unused</button>';
+    actions += '<button class="small danger" data-act="delete" data-key="' + esc(l.keyCode) + '">🗑️ Delete</button>';
+    return '<div class="lic">' +
+      '<div class="top">' +
+        '<span class="keycode" title="Click kore full key copy koro" data-copy="' + esc(l.keyCode) + '">' + esc(truncateKey(l.keyCode)) + '</span>' +
+        '<span class="badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+      '</div>' +
+      '<div class="meta">' +
+        'Plan: <b>' + esc(l.plan || "—") + '</b> &nbsp;|&nbsp; Device: <b>' + devUsed + '/' + esc(l.maxDevices || 1) + '</b><br>' +
+        'Owner: <b>' + esc(l.ownerEmail || "—") + '</b><br>' +
+        'Expiry: <b>' + esc(fmtExpiry(l)) + '</b> &nbsp;|&nbsp; Created: <b>' + esc(fmtDate(l.createdAt)) + '</b>' +
+        (l.note ? '<br>Note: <b>' + esc(l.note) + '</b>' : '') +
+      '</div>' +
+      '<div class="actions">' + actions + '</div>' +
+    '</div>';
+  }).join("");
+}
+function truncateKey(k){
+  k = String(k || "");
+  return k.length > 30 ? k.slice(0, 18) + "…" + k.slice(-9) : k;
+}
+
+async function reloadList(showMsg){
+  try {
+    licenses = await apiGetList();
+    renderList();
+    if (showMsg) toast("List refresh hoyeche ✅");
+  } catch(e) {
+    toast("List ana gelo na: " + friendlyErr(e), true);
+  }
+}
+function friendlyErr(e){
+  var m = String((e && e.message) || e);
+  if (m === "unauthorized") return "ADMIN_SECRET vul — abar login koro.";
+  if (m === "not_found") return "License ta pawa gelo na (hoyto delete hoye geche).";
+  return m;
+}
+
+// ============================================================
+// Actions
+// ============================================================
+async function doAction(act, keyCode, btn){
+  try {
+    if (btn) btn.disabled = true;
+    if (act === "revoke") {
+      await apiPost({ action: "revoke", keyCode: keyCode });
+      toast("License revoke kora hoyeche 🚫");
+    } else if (act === "activate") {
+      // Reactivate setStatus action use kore (notun Code.gs lagbe).
+      // Purono deployment e unknown_action ashle button off + hint dekhai —
+      // panel er baki kaj purono actions diyei cholte thake.
+      try {
+        await apiPost({ action: "setStatus", keyCode: keyCode, status: "active" });
+        toast("License abar active kora hoyeche ✅");
+      } catch(e2) {
+        if (String(e2.message) === "unknown_action") {
+          setStatusSupported = false;
+          $("reactivateHint").style.display = "block";
+          renderList();
+          toast("Reactivate korte Sheet e status 'active' kore dao, ba Code.gs update kore nao", true);
+          return;
+        }
+        throw e2;
+      }
+    } else if (act === "unused") {
+      // Reset (Delete + Recreate) — purono actions diyei hoy, setStatus lage na:
+      // license delete kore same key/plan/duration/maxDevices/note diye
+      // abar create korle status "unused" hoy, device/owner binding clear hoy.
+      var lic = null;
+      for (var i = 0; i < licenses.length; i++) if (licenses[i].keyCode === keyCode) lic = licenses[i];
+      if (!lic) throw new Error("not_found");
+      if (!confirm("Reset korba? License ta delete kore notun kore (unused) banano hobe — ager device/owner binding clear hoye jabe:\n\n" + keyCode)) return;
+      await apiPost({ action: "delete", keyCode: keyCode });
+      try {
+        await apiPost({
+          action: "create",
+          keyCode: keyCode,
+          plan: lic.plan || "",
+          durationDays: Number(lic.durationDays || 0),
+          maxDevices: Number(lic.maxDevices || 1),
+          note: lic.note || "",
+          createdByUid: "web-admin"
+        });
+      } catch(e3) {
+        toast("Sotorko: delete hoyeche kintu recreate holo na (" + friendlyErr(e3) + ") — Sheet e check koro!", true);
+        await reloadList(false);
+        return;
+      }
+      toast("License reset hoyeche — device/owner binding clear ♻️");
+    } else if (act === "delete") {
+      if (!confirm("Sure? Ei license ta puropuri delete hoye jabe:\n\n" + keyCode)) return;
+      await apiPost({ action: "delete", keyCode: keyCode });
+      toast("License delete kora hoyeche 🗑️");
+    }
+    await reloadList(false);
+  } catch(e) {
+    toast("Holo na: " + friendlyErr(e), true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+// ============================================================
+// Events
+// ============================================================
+$("connectBtn").addEventListener("click", async function(){
+  var url = $("apiUrl").value.trim();
+  var secret = $("adminSecret").value.trim();
+  var errBox = $("lockError");
+  errBox.style.display = "none";
+  if (!url || !secret) {
+    errBox.textContent = "URL ar ADMIN_SECRET — duitai lagbe.";
+    errBox.style.display = "block"; return;
+  }
+  var btn = $("connectBtn");
+  btn.disabled = true; btn.textContent = "Connect hocche...";
+  sessionStorage.setItem(SS_URL, url);
+  sessionStorage.setItem(SS_SECRET, secret);
+  try {
+    licenses = await apiGetList();
+    $("lockScreen").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    renderList();
+    toast("Connect hoyeche ✅");
+  } catch(e) {
+    sessionStorage.removeItem(SS_URL);
+    sessionStorage.removeItem(SS_SECRET);
+    errBox.textContent = "Connect holo na: " + friendlyErr(e) +
+      " — URL thik ache kina, ar ADMIN_SECRET Code.gs er sathe mile kina check koro.";
+    errBox.style.display = "block";
+  } finally {
+    btn.disabled = false; btn.textContent = "Connect";
+  }
+});
+
+$("logoutBtn").addEventListener("click", function(){
+  sessionStorage.removeItem(SS_URL);
+  sessionStorage.removeItem(SS_SECRET);
+  licenses = [];
+  $("dashboard").classList.add("hidden");
+  $("lockScreen").classList.remove("hidden");
+  $("adminSecret").value = "";
+});
+
+$("refreshBtn").addEventListener("click", function(){ reloadList(true); });
+$("searchBox").addEventListener("input", renderList);
+$("statusFilter").addEventListener("change", renderList);
+
+$("generateBtn").addEventListener("click", async function(){
+  var btn = $("generateBtn");
+  var code = $("genPlan").value;
+  var maxDevices = Math.max(1, Math.min(10, Number($("genMaxDevices").value || 2)));
+  var note = $("genNote").value.trim();
+  btn.disabled = true; btn.textContent = "Generate hocche...";
+  try {
+    var key = await generateKey(code);
+    await apiPost({
+      action: "create",
+      keyCode: key,
+      plan: code,
+      durationDays: DURATION_DAYS[code] || 0,
+      maxDevices: maxDevices,
+      note: note,
+      createdByUid: "web-admin"
+    });
+    lastGeneratedKey = key;
+    $("generatedKey").textContent = key;
+    $("generatedKeyBox").style.display = "block";
+    $("genNote").value = "";
+    toast("Notun key Sheet e save hoyeche 🔑");
+    await reloadList(false);
+  } catch(e) {
+    toast("Key generate holo na: " + friendlyErr(e), true);
+  } finally {
+    btn.disabled = false; btn.textContent = "🔑 Key Generate + Sheet e Save";
+  }
+});
+
+$("copyGenKeyBtn").addEventListener("click", function(){
+  if (lastGeneratedKey) copyText(lastGeneratedKey, "Key copy hoyeche 📋");
+});
+
+// Card er vitore click: key copy + action buttons (event delegation)
+$("licenseList").addEventListener("click", function(ev){
+  var copyEl = ev.target.closest("[data-copy]");
+  if (copyEl) { copyText(copyEl.getAttribute("data-copy"), "Full key copy hoyeche 📋"); return; }
+  var btn = ev.target.closest("[data-act]");
+  if (btn) doAction(btn.getAttribute("data-act"), btn.getAttribute("data-key"), btn);
+});
+
+// Age theke session thakle auto-connect try koro
+(function(){
+  if (apiUrl() && adminSecret()) {
+    $("apiUrl").value = apiUrl();
+    reloadList(false).then(function(){
+      if (licenses.length || sessionStorage.getItem(SS_URL)) {
+        // list load hoyeche mane session valid
+      }
+    });
+    apiGetList().then(function(list){
+      licenses = list;
+      $("lockScreen").classList.add("hidden");
+      $("dashboard").classList.remove("hidden");
+      renderList();
+    }).catch(function(){ /* session expire/vul — lock screen ei thakuk */ });
+  }
+})();
+</script>
+</body>
+</html>
